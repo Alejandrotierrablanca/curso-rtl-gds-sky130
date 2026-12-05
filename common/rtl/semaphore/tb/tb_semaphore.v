@@ -16,8 +16,8 @@ module tb_semaphore;
     // Tiempos chicos para simular rápido (en el tablero son más largos).
     semaforo #(.T_GREEN(3), .T_YELLOW(2), .T_RED(3), .CW(8)) dut (
         .clk(clk), .rst_n(rst_n),
-        .red(red), .yellow(yellow), .green(green)
-    );
+         .ped_req(1'b0),
+        .red(red), .yellow(yellow), .green(green)  );
 
     // Reloj de 20 ns (50 MHz): el mismo periodo que el SDC del curso.
     always #10 clk = ~clk;

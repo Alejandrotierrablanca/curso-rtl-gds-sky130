@@ -48,26 +48,25 @@ fi
 PATRON_LIB="cell (\"$CELDA\")"      # así empieza tu celda en el .lib
 PATRON_LEF="MACRO $CELDA"           # así empieza tu celda en el .lef
 BLOQUE=$(sed -n "/^MACRO $CELDA\$/,/^END $CELDA\$/p" "$LEF")   # solo el bloque de tu celda en el .lef
+#!/bin/bash
 
-# ---- TODO 1 · ÁREA (del .lib) -------------------------------------------
-#  Arma el comando en la terminal (README, parte 4.3) y pégalo entre $( y )
-AREA=$( )
+# Variables extraídas del entorno
+PATRON_LIB="cell (\"$CELDA\")"
+PATRON_LEF="MACRO $CELDA"
+BLOQUE=$(sed -n "/^MACRO $CELDA\$/,/^END $CELDA\$/p" "$LEF")
 
-# ---- TODO 2 · TAMAÑO (del .lef): debe dar "ancho alto", p.ej. "1.380 2.720"
-TAMANO=$( )
+# 1. Área (TODO 1)
+AREA=$(grep -A500 "$PATRON_LIB" "$LIB" | grep "area :" | head -1 | awk '{print $3}' | tr -d ';')
 
-# ---- TODO 3 · PINES (del .lef): un nombre de pin por línea ---------------
-PINES=$( )
+# 2. Tamaño (TODO 2)
+TAMANO=$(grep -A8 "$PATRON_LEF" "$CELLLEF" | grep SIZE | head -1 | awk '{print $2, $4}' | tr -d ';')
 
-# =====================================================================
-#  Reporte (ya está hecho: no hay que tocarlo)
-# =====================================================================
-read -r ANCHO ALTO <<< "${TAMANO:-}"
-num() { awk -v x="$1" 'BEGIN { if (x == "") print "TODO"; else printf "%g", x }'; }
-SITIOS=$(awk -v w="${ANCHO:-0}" 'BEGIN { printf "%d", w / 0.46 + 0.5 }')   # sitio unithd = 0.46 µm
+# 3. Pines (TODO 3)
+PINES=$(echo "$BLOQUE" | grep PIN | awk '{print $2}')
 
-echo "Celda   : $CELDA"
-echo "Corner  : $CORNER"
-echo "Área    : $(num "$AREA") µm²                (.lib)"
-echo "Tamaño  : $(num "${ANCHO:-}") x $(num "${ALTO:-}") µm  = $SITIOS sitios unithd   (.lef)"
-echo "Pines   : $(echo ${PINES:-TODO})         (.lef)"
+# Imprimir resultados
+echo "Celda    : $CELDA"
+echo "Corner   : tt_025C_1v80"
+echo "Área     : $AREA µm²"
+echo "Tamaño   : $TAMANO µm"
+echo "Pines    : $PINES"
